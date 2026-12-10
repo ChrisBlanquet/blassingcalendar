@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { addDoc, deleteDoc, doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { MoreHorizontal, Pencil, Plus, Scissors, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
 import { Button, EmptyState, Fab, Field, TextInput } from '../components/ui'
+import { ServiceListSkeleton } from '../components/ui/Skeletons'
+import { StaggerItem, StaggerList } from '../components/motion/MotionPrimitives'
 import { Sheet } from '../components/Sheet'
 import { SearchField } from '../components/InsetModal'
 import { CategoryField } from '../components/CategoryChips'
@@ -170,7 +172,7 @@ export function Services() {
         </button>
       </div>
 
-      {busy ? <p className="py-10 text-center text-muted">Cargando…</p> : null}
+      {busy ? <ServiceListSkeleton count={2} /> : null}
 
       {!busy && !categories.length && !items.length ? (
         <EmptyState
@@ -181,12 +183,10 @@ export function Services() {
       ) : null}
 
       {!busy && visibleGroups.length ? (
-        <div className="space-y-5">
+        <StaggerList className="space-y-5">
           {visibleGroups.map((group) => (
-            <section
-              key={group.id}
-              className="overflow-hidden rounded-[22px] border border-nude bg-white shadow-[0_8px_24px_rgba(61,43,36,0.05)]"
-            >
+            <StaggerItem key={group.id}>
+              <section className="overflow-hidden rounded-[22px] border border-nude bg-white shadow-[0_8px_24px_rgba(61,43,36,0.05)]">
               <div className="flex items-center gap-3 px-3.5 py-3">
                 <span className="text-[22px] leading-none" aria-hidden="true">
                   {group.emoji}
@@ -237,7 +237,7 @@ export function Services() {
                       </div>
                       <button
                         type="button"
-                        className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-nude hover:text-ink"
+                        className="grid h-9 w-9 place-items-center rounded-full text-muted transition-transform duration-150 hover:bg-nude hover:text-ink active:scale-[0.94]"
                         onClick={() => openEdit(service)}
                         aria-label="Editar"
                       >
@@ -245,7 +245,7 @@ export function Services() {
                       </button>
                       <button
                         type="button"
-                        className="grid h-9 w-9 place-items-center rounded-full text-muted/70 hover:bg-blush/70 hover:text-rose-deep"
+                        className="grid h-9 w-9 place-items-center rounded-full text-muted/70 transition-transform duration-150 hover:bg-blush/70 hover:text-rose-deep active:scale-[0.94]"
                         onClick={() => remove(service)}
                         aria-label="Eliminar"
                       >
@@ -255,9 +255,10 @@ export function Services() {
                   ))}
                 </ul>
               )}
-            </section>
+              </section>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerList>
       ) : null}
 
       {!busy && categories.length && !visibleGroups.length ? (

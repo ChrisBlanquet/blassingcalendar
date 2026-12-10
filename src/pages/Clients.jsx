@@ -8,6 +8,8 @@ import { InstagramField } from '../components/InstagramField'
 import { InstagramIcon } from '../components/InstagramIcon'
 import { PhoneField } from '../components/PhoneField'
 import { Button, EmptyState, Fab, Field, TextInput } from '../components/ui'
+import { ClientListSkeleton } from '../components/ui/Skeletons'
+import { StaggerItem, StaggerList } from '../components/motion/MotionPrimitives'
 import { ConfirmDialog } from '../components/ios/ConfirmDialog'
 import { Sheet } from '../components/Sheet'
 import { useAuth } from '../context/AuthContext'
@@ -239,23 +241,23 @@ export function Clients() {
         className="mb-4"
       />
 
-      {loading ? <p className="py-10 text-center text-muted">Cargando…</p> : null}
+      {loading ? <ClientListSkeleton count={4} /> : null}
       {!loading && filtered.length === 0 ? (
         <EmptyState
           icon={Users}
           title="Directorio vacío"
           text="Guarda nombre y WhatsApp de tus clientas para agendarlas en un toque."
         />
-      ) : (
-        <ul className="space-y-3">
+      ) : !loading ? (
+        <StaggerList as="ul" className="space-y-3">
           {filtered.map((client) => {
             const stats = visitStats(appointments, client)
             return (
-              <li key={client.id}>
+              <StaggerItem as="li" key={client.id}>
                 <button
                   type="button"
                   onClick={() => setProfile(client)}
-                  className="fade-in flex w-full items-center gap-3 rounded-[22px] border border-nude bg-white/80 p-4 text-left shadow-[0_8px_24px_rgba(61,43,36,0.04)] active:bg-nude/30"
+                  className="flex w-full items-center gap-3 rounded-[22px] border border-nude bg-white/80 p-4 text-left shadow-[0_8px_24px_rgba(61,43,36,0.04)] transition-transform duration-150 active:scale-[0.98] active:bg-nude/30"
                 >
                   <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft/70 font-display text-xl text-ink">
                     {client.name.slice(0, 1).toUpperCase()}
@@ -290,11 +292,11 @@ export function Clients() {
                   </div>
                   <ChevronRight size={18} className="shrink-0 text-muted/50" />
                 </button>
-              </li>
+              </StaggerItem>
             )
           })}
-        </ul>
-      )}
+        </StaggerList>
+      ) : null}
 
       <Fab onClick={openNew}>
         <Plus />

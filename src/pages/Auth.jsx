@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { Navigate } from 'react-router-dom'
-import { BrandMark } from '../components/BrandMark'
+import logoBlessing from '../assets/logoBlessing.png'
+import { IOS_EASE, TAB_SPRING } from '../components/motion/MotionPrimitives'
 import { Button, Field, TextInput } from '../components/ui'
 import { mapAuthError, useAuth } from '../context/AuthContext'
 
@@ -60,40 +62,62 @@ export function Auth() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-[linear-gradient(180deg,#faf7f5_0%,#f4d4d6_42%,#f3e6dc_100%)] px-5 pb-[env(safe-area-inset-bottom)]">
       <div className="flex flex-1 flex-col justify-center pt-[max(2rem,env(safe-area-inset-top))] pb-8">
-        <div className="mb-8 text-center">
-          <div className="mb-4 flex justify-center">
-            <BrandMark size={72} />
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: IOS_EASE }}
+          className="mb-7 text-center"
+        >
+          <div className="mx-auto mb-3 flex h-32 w-32 items-center justify-center rounded-[30px] border border-white/80 bg-white/75 p-2.5 shadow-[0_14px_34px_rgba(201,123,132,0.16)] backdrop-blur-md">
+            <img
+              src={logoBlessing}
+              alt="Blessing"
+              className="h-full w-full object-contain mix-blend-multiply select-none"
+              draggable={false}
+            />
           </div>
-          <p className="text-[11px] font-semibold tracking-[0.28em] text-gold uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.26em] text-gold uppercase">
             Estudio de uñas
           </p>
-          <h1 className="font-display mt-1 text-5xl text-ink">Blessing</h1>
-          <p className="mt-2 text-sm text-muted">Agenda, clientas y recordatorios en un toque.</p>
-        </div>
+          <p className="mt-1.5 text-sm text-muted">Agenda, clientas y recordatorios en un toque.</p>
+        </motion.div>
 
-        <form
+        <motion.form
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, delay: 0.06, ease: IOS_EASE }}
           onSubmit={onSubmit}
-          className="space-y-3 rounded-[28px] border border-white/70 bg-white/70 p-5 shadow-[0_16px_40px_rgba(61,43,36,0.08)] backdrop-blur"
+          className="space-y-3 rounded-[28px] border border-white/70 bg-white/75 p-5 shadow-[0_16px_40px_rgba(61,43,36,0.08)] backdrop-blur-md"
         >
-          <div className="mb-2 grid grid-cols-2 rounded-2xl bg-nude/70 p-1">
+          <div className="relative mb-2 grid grid-cols-2 rounded-2xl bg-nude/70 p-1">
             {[
               { id: 'login', label: 'Entrar' },
               { id: 'register', label: 'Crear cuenta' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setMode(item.id)
-                  setAuthError('')
-                }}
-                className={`h-11 rounded-xl text-sm font-medium ${
-                  mode === item.id ? 'bg-white text-ink shadow-sm' : 'text-muted'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+            ].map((item) => {
+              const active = mode === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setMode(item.id)
+                    setAuthError('')
+                  }}
+                  className={`relative z-10 h-11 rounded-xl text-sm font-medium transition-transform duration-150 active:scale-[0.97] ${
+                    active ? 'text-ink' : 'text-muted'
+                  }`}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="authModePill"
+                      transition={TAB_SPRING}
+                      className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm"
+                    />
+                  ) : null}
+                  {item.label}
+                </button>
+              )
+            })}
           </div>
 
           {mode === 'register' ? (
@@ -158,7 +182,7 @@ export function Auth() {
             <GoogleMark />
             Google
           </Button>
-        </form>
+        </motion.form>
       </div>
     </div>
   )

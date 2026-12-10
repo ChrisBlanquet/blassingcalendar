@@ -1,5 +1,7 @@
 import { CalendarDays, Check, Copy } from 'lucide-react'
 import { EmptyState, StatusBadge } from '../ui'
+import { AppointmentListSkeleton } from '../ui/Skeletons'
+import { StaggerItem, StaggerList } from '../motion/MotionPrimitives'
 import { InstagramIcon } from '../InstagramIcon'
 import { WhatsAppIcon } from '../WhatsAppIcon'
 import { StaffBadge } from '../staff/StaffBadge'
@@ -12,6 +14,7 @@ import { resolveStaff } from '../../lib/staff'
 
 export function DayTimeline({
   appointments,
+  loading = false,
   staff = [],
   clients = [],
   onOpen,
@@ -20,6 +23,10 @@ export function DayTimeline({
   onFinalize,
   onCopyTemplate,
 }) {
+  if (loading) {
+    return <AppointmentListSkeleton count={3} />
+  }
+
   if (appointments.length === 0) {
     return (
       <EmptyState
@@ -38,21 +45,22 @@ export function DayTimeline({
   })
 
   return (
-    <div className="space-y-3 px-5 pb-6">
+    <StaggerList className="space-y-3 px-5 pb-6">
       {ordered.map((apt) => (
-        <AppointmentCard
-          key={apt.id}
-          apt={apt}
-          staff={staff}
-          clients={clients}
-          onOpen={() => onOpen(apt)}
-          onWhatsApp={() => onWhatsApp(apt)}
-          onInstagram={() => onInstagram?.(apt)}
-          onFinalize={() => onFinalize?.(apt)}
-          onCopyTemplate={onCopyTemplate}
-        />
+        <StaggerItem key={apt.id}>
+          <AppointmentCard
+            apt={apt}
+            staff={staff}
+            clients={clients}
+            onOpen={() => onOpen(apt)}
+            onWhatsApp={() => onWhatsApp(apt)}
+            onInstagram={() => onInstagram?.(apt)}
+            onFinalize={() => onFinalize?.(apt)}
+            onCopyTemplate={onCopyTemplate}
+          />
+        </StaggerItem>
       ))}
-    </div>
+    </StaggerList>
   )
 }
 
@@ -69,9 +77,9 @@ function AppointmentCard({ apt, staff, clients = [], onOpen, onWhatsApp, onInsta
 
   return (
     <article
-      className={`fade-in overflow-hidden rounded-[24px] border shadow-[0_10px_24px_rgba(61,43,36,0.05)] ${cardTone(apt.status)}`}
+      className={`overflow-hidden rounded-[24px] border shadow-[0_10px_24px_rgba(61,43,36,0.05)] transition-transform duration-150 ${cardTone(apt.status)}`}
     >
-      <button type="button" className="w-full p-4 text-left" onClick={onOpen}>
+      <button type="button" className="w-full p-4 text-left active:opacity-80 transition-opacity" onClick={onOpen}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">

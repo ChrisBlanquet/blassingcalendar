@@ -57,7 +57,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-medium active:scale-[0.98] disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-medium transition-transform duration-150 active:scale-[0.97] disabled:opacity-50 ${variants[variant]} ${className}`}
       {...props}
     >
       {children}
@@ -103,7 +103,7 @@ export function Fab({ onClick, children }) {
       type="button"
       onClick={onClick}
       aria-label="Agregar"
-      className="fixed right-5 z-30 grid h-14 w-14 place-items-center rounded-full bg-rose text-white shadow-[0_12px_28px_rgba(201,123,132,0.45)] active:scale-95"
+      className="fixed right-5 z-30 grid h-14 w-14 place-items-center rounded-full bg-rose text-white shadow-[0_12px_28px_rgba(201,123,132,0.45)] transition-transform duration-150 active:scale-[0.94]"
       style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))' }}
     >
       {children}

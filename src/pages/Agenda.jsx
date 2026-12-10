@@ -11,6 +11,7 @@ import { DayTimeline } from '../components/agenda/DayTimeline'
 import { MonthView } from '../components/agenda/MonthView'
 import { WeekGrid } from '../components/agenda/WeekGrid'
 import { Fab } from '../components/ui'
+import { DirectionalSlide } from '../components/motion/MotionPrimitives'
 import { ConfirmDialog } from '../components/ios/ConfirmDialog'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -44,12 +45,13 @@ const views = [
 export function Agenda() {
   const { profile } = useAuth()
   const { showToast } = useToast()
-  const { items: appointments } = useCollection('appointments', 'startAt', 'asc')
+  const { items: appointments, loading: loadingAppointments } = useCollection('appointments', 'startAt', 'asc')
   const { items: clients } = useCollection('clients', 'name', 'asc')
   const { items: services } = useCollection('services', 'name', 'asc')
   const { staff } = useStaff()
   const [view, setView] = useState('day')
   const [selectedDay, setSelectedDay] = useState(new Date())
+  const [navDirection, setNavDirection] = useState(0)
   const [filters, setFilters] = useState({ staffId: 'all', status: 'all', serviceId: 'all' })
   const [filterOpen, setFilterOpen] = useState(false)
   const [detailId, setDetailId] = useState(null)
@@ -86,11 +88,17 @@ export function Agenda() {
   }, [visibleAppointments, selectedDay])
 
   function shift(direction) {
+    setNavDirection(direction)
     setSelectedDay((prev) => {
       if (view === 'month') return addMonths(prev, direction)
       if (view === 'week') return addDays(prev, direction * 7)
       return addDays(prev, direction)
     })
+  }
+
+  function selectSpecificDay(day) {
+    setNavDirection(day > selectedDay ? 1 : day < selectedDay ? -1 : 0)
+    setSelectedDay(day)
   }
 
   function openDay(day) {
@@ -191,21 +199,25 @@ export function Agenda() {
           <button
             type="button"
             onClick={() => shift(-1)}
-            className="grid h-11 w-11 place-items-center rounded-full bg-nude"
+            className="grid h-11 w-11 place-items-center rounded-full bg-nude transition-transform duration-150 active:scale-[0.94]"
             aria-label="Anterior"
           >
             <ChevronLeft size={20} />
           </button>
           <div className="text-center">
             <p className="font-display text-2xl capitalize text-ink">{title}</p>
-            <button type="button" className="text-xs font-medium text-rose" onClick={() => setSelectedDay(new Date())}>
+            <button
+              type="button"
+              className="text-xs font-medium text-rose transition-transform duration-150 active:scale-[0.96]"
+              onClick={() => selectSpecificDay(new Date())}
+            >
               Ir a hoy
             </button>
           </div>
           <button
             type="button"
             onClick={() => shift(1)}
-            className="grid h-11 w-11 place-items-center rounded-full bg-nude"
+            className="grid h-11 w-11 place-items-center rounded-full bg-nude transition-transform duration-150 active:scale-[0.94]"
             aria-label="Siguiente"
           >
             <ChevronRight size={20} />
@@ -252,7 +264,7 @@ export function Agenda() {
       </div>
 
       {view === 'day' ? (
-        <div key={selectedDay.toDateString()} className="slide-fade">
+        <DirectionalSlide key={selectedDay.toDateString()} direction={navDirection}>
           <div className="mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {weekDays.map((day) => {
               const active = isSameDay(day, selectedDay)
@@ -260,8 +272,8 @@ export function Agenda() {
                 <button
                   key={day.toISOString()}
                   type="button"
-                  onClick={() => setSelectedDay(day)}
-                  className={`min-w-12 rounded-2xl px-2.5 py-2 text-center transition-all duration-300 ease-out ${
+                  onClick={() => selectSpecificDay(day)}
+                  className={`min-w-12 rounded-2xl px-2.5 py-2 text-center transition-all duration-150 active:scale-[0.95] ${
                     active ? 'bg-rose text-white shadow-md' : 'bg-white text-ink'
                   } ${isToday(day) && !active ? 'ring-1 ring-gold' : ''}`}
                 >
@@ -275,6 +287,7 @@ export function Agenda() {
           </div>
           <DayTimeline
             appointments={dayAppointments}
+            loading={loadingAppointments}
             staff={staff}
             clients={clients}
             onOpen={(apt) => setDetailId(apt.id)}
@@ -283,15 +296,22 @@ export function Agenda() {
             onFinalize={(apt) => setAppointmentToFinish(apt)}
             onCopyTemplate={copyAppointmentTemplate}
           />
-        </div>
+        </DirectionalSlide>
       ) : null}
 
       {view === 'week' ? (
-        <WeekGrid days={weekDays} appointments={weekAppointments} onOpenDay={openDay} />
+        <DirectionalSlide key={`week-${weekDays[0].toDateString()}`} direction={navDirection}>
+          <WeekGrid days={weekDays} appointments={weekAppointments} onOpenDay={openDay} />
+        </DirectionalSlide>
       ) : null}
 
       {view === 'month' ? (
-        <MonthView month={selectedDay} appointments={visibleAppointments} onOpenDay={openDay} />
+        <DirectionalSlide
+          key={`month-${selectedDay.getFullYear()}-${selectedDay.getMonth()}`}
+          direction={navDirection}
+        >
+          <MonthView month={selectedDay} appointments={visibleAppointments} onOpenDay={openDay} />
+        </DirectionalSlide>
       ) : null}
 
       <Fab onClick={() => setEditor('new')}>
